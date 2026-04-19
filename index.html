@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selin & Emir — Düğün Daveti</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #fff;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    color: #1a1a1a;
+    overflow-x: hidden;
+  }
+
+  /* ===== ENVELOPE SCENE ===== */
+  #envelope-scene {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .petal {
+    position: absolute;
+    border-radius: 50% 0 50% 0;
+    opacity: 0;
+    animation: floatPetal linear infinite;
+    pointer-events: none;
+  }
+  @keyframes floatPetal {
+    0%   { transform: translateY(-20px) rotate(0deg);   opacity: 0; }
+    10%  { opacity: 0.35; }
+    90%  { opacity: 0.2; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  #env-wrapper {
+    position: relative;
+    width: 88vw;
+    max-width: 380px;
+    cursor: pointer;
+    perspective: 900px;
+    user-select: none;
+  }
+
+  .env-body {
+    width: 100%;
+    padding-top: 64%;
+    background: #fdf8f2;
+    border: 1px solid #e0c8a0;
+    border-radius: 4px;
+    position: relative;
+    box-shadow: 0 16px 60px rgba(0,0,0,0.1), 0 2px 8px rgba(0,0,0,0.05);
+    overflow: hidden;
+  }
+
+  .env-fold-left {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 50%; height: 44%;
+    background: #f0e6d0;
+    clip-path: polygon(0 100%, 100% 0, 100% 100%);
+  }
+  .env-fold-right {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 50%; height: 44%;
+    background: #e8dcc0;
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+  }
+  .env-fold-side-l {
+    position: absolute;
+    top: 0; left: 0;
+    width: 50%; height: 100%;
+    background: #f5edd8;
+    clip-path: polygon(0 0, 0 100%, 100% 50%);
+  }
+  .env-fold-side-r {
+    position: absolute;
+    top: 0; right: 0;
+    width: 50%; height: 100%;
+    background: #ede0c4;
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
+  }
+
+  .env-lace-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+
+  #env-flap {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 54%;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    background: linear-gradient(170deg, #f5edd8, #e8d8b0);
+    border-bottom: 1px solid #d4b870;
+    transform-origin: top center;
+    transform: rotateX(0deg);
+    transition: transform 1s cubic-bezier(0.4,0,0.2,1);
+    z-index: 20;
+    backface-visibility: hidden;
+  }
+  #env-flap.open { transform: rotateX(-175deg); }
+
+  #seal {
+    position: absolute;
+    top: 30%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 14%;
+    max-width: 58px;
+    z-index: 30;
+    transition: transform 0.7s ease, opacity 0.5s ease;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.12));
+  }
+  #seal.open { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+
+  #card-slip {
+    position: absolute;
+    bottom: 0; left: 5%; right: 5%;
+    height: 90%;
+    z-index: 15;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  #inner-card {
+    width: 88%;
+    background: #fff;
+    border: 1px solid #e0c8a0;
+    border-radius: 3px;
+    padding: 18px 16px 14px;
+    text-align: center;
+    transform: translateY(100%);
+    transition: transform 1.3s cubic-bezier(0.2,0.9,0.3,1) 0.5s;
+    position: relative;
+  }
+  #inner-card.open { transform: translateY(8%); }
+
+  .inner-monogram {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(18px,5vw,26px);
+    color: #7a1a2e;
+    letter-spacing: 6px;
+    margin-bottom: 4px;
+    margin-top: 8px;
+  }
+  .inner-divider { color: #c4a44a; font-size: 12px; letter-spacing: 3px; margin: 4px 0; }
+  .inner-msg { font-size: clamp(11px,3vw,13px); color: #333; line-height: 1.7; font-style: italic; }
+  .inner-date { margin-top: 8px; font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:#7a1a2e; opacity:0.7; }
+
+  /* Tap hint */
+  #tap-hint {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .tap-pulse {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: rgba(122,26,46,0.07);
+    border: 1px solid rgba(122,26,46,0.15);
+    display: flex; align-items: center; justify-content: center;
+    animation: tapPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes tapPulse {
+    0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(122,26,46,0.12); }
+    50%      { transform: scale(1.1); box-shadow: 0 0 0 12px rgba(122,26,46,0); }
+  }
+  .tap-finger { font-size: 22px; line-height:1; animation: tapFinger 1.8s ease-in-out infinite; }
+  @keyframes tapFinger {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(3px); }
+  }
+  .tap-text { font-size:10px; letter-spacing:3px; color:#bbb; font-family:'Cinzel',serif; text-transform:uppercase; }
+
+  /* Scroll hint */
+  #scroll-hint {
+    display: none;
+    margin-top: 22px;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    animation: fadeIn 0.8s ease;
+  }
+  #scroll-hint.visible { display: flex; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .scroll-arr {
+    width: 16px; height: 16px;
+    border-right: 1.5px solid #ccc;
+    border-bottom: 1.5px solid #ccc;
+    transform: rotate(45deg);
+    animation: scrollB 1.6s ease infinite;
+    margin-top: 2px;
+  }
+  .scroll-arr:nth-child(2){ animation-delay:0.18s; opacity:0.55; }
+  @keyframes scrollB {
+    0%,100%{ transform:rotate(45deg) translateY(0); opacity:0.8; }
+    50%    { transform:rotate(45deg) translateY(5px); opacity:0.35; }
+  }
+  .scroll-text { font-size:9px; letter-spacing:2.5px; color:#ccc; font-family:'Cinzel',serif; margin-top:7px; text-transform:uppercase; }
+
+  /* ===== SECTIONS ===== */
+  .section { padding: 64px 24px; background: #fff; }
+  .section-inner {
+    max-width: 480px; margin: 0 auto;
+    opacity: 0; transform: translateY(36px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .section-inner.visible { opacity:1; transform:translateY(0); }
+
+  .ornament-line {
+    display: flex; align-items: center; gap: 10px;
+    margin: 0 auto 28px; max-width: 200px;
+  }
+  .ornament-line::before,.ornament-line::after {
+    content:''; flex:1; height:1px; background:#d4b870;
+  }
+  .ornament-diamond { width:6px; height:6px; background:#7a1a2e; transform:rotate(45deg); flex-shrink:0; }
+
+  .label-top {
+    font-family:'Cinzel',serif; font-size:10px; letter-spacing:4px;
+    color:#7a1a2e; text-align:center; text-transform:uppercase; margin-bottom:8px;
+  }
+  .section-title {
+    font-family:'Cormorant Garamond',serif; font-size:clamp(26px,7vw,34px);
+    font-weight:300; color:#1a1a1a; text-align:center; line-height:1.25; margin-bottom:20px;
+  }
+
+  /* Event cards */
+  .event-card {
+    border:1px solid #e8e0d0; border-radius:3px; padding:24px 20px;
+    margin-bottom:16px; position:relative; overflow:hidden; background:#fff;
+  }
+  .event-card::before {
+    content:''; position:absolute; top:0; left:0;
+    width:3px; height:100%; background:#7a1a2e;
+  }
+  .event-tag {
+    display:inline-block; background:#7a1a2e; color:#fff;
+    font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px;
+    padding:3px 10px; border-radius:1px; text-transform:uppercase; margin-bottom:12px;
+  }
+  .event-night { font-size:clamp(18px,5vw,22px); font-weight:300; font-style:italic; color:#1a1a1a; margin-bottom:10px; }
+  .event-info { font-size:15px; line-height:2; color:#555; }
+  .event-info strong { color:#1a1a1a; font-weight:400; }
+
+  .lace-c { position:absolute; opacity:0.14; width:36px; height:36px; }
+  .lace-c.tl { top:0; left:0; }
+  .lace-c.br { bottom:0; right:0; transform:rotate(180deg); }
+
+  /* Countdown */
+  #countdown-section { background:#fdf8f2; }
+
+  .cd-hint {
+    text-align:center; margin-bottom:16px;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    color:#aaa; font-size:12px; font-style:italic;
+    animation: hintBlink 2.5s ease-in-out infinite;
+  }
+  @keyframes hintBlink { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+  .cd-toggle {
+    display:flex; margin-bottom:20px;
+    border:1px solid #ddd; border-radius:3px; overflow:hidden;
+    max-width:340px; margin-left:auto; margin-right:auto;
+  }
+  .cd-btn {
+    flex:1; padding:11px 6px;
+    font-family:'Cinzel',serif; font-size:9px; letter-spacing:1px;
+    text-transform:uppercase; border:none; background:#fff; color:#aaa;
+    cursor:pointer; transition:background 0.3s, color 0.3s; line-height:1.5;
+  }
+  .cd-btn.active { background:#7a1a2e; color:#fff; }
+  .cd-btn:not(:last-child){ border-right:1px solid #ddd; }
+
+  .cd-event-label {
+    text-align:center; font-family:'Cinzel',serif; font-size:10px;
+    letter-spacing:2.5px; color:#7a1a2e; text-transform:uppercase;
+    margin-bottom:20px; min-height:16px;
+  }
+
+  .cd-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:12px;
+    max-width:300px; margin:0 auto;
+  }
+  .cd-box {
+    text-align:center; padding:20px 10px;
+    border:1px solid #e8e0d0; border-radius:3px; background:#fff;
+    position:relative; overflow:hidden;
+  }
+  .cd-box::after {
+    content:''; position:absolute; bottom:0; left:0; right:0;
+    height:2px; background:#7a1a2e; opacity:0.18;
+  }
+  .cd-num {
+    font-family:'Cinzel',serif; font-size:clamp(32px,9vw,42px);
+    font-weight:600; color:#7a1a2e; line-height:1; display:block;
+    margin-bottom:6px; transition:transform 0.25s;
+  }
+  .cd-num.flip { transform:scale(0.88); }
+  .cd-lbl { font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:#aaa; text-transform:uppercase; }
+
+  .cd-footer {
+    text-align:center; margin-top:24px; font-style:italic; color:#777; font-size:15px; line-height:1.8;
+  }
+
+  /* Location */
+  .loc-card {
+    border:1px solid #e8e0d0; border-radius:3px; padding:24px 20px;
+    margin-bottom:16px; text-align:center; background:#fff;
+  }
+  .loc-tag { font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px; color:#7a1a2e; text-transform:uppercase; margin-bottom:10px; }
+  .loc-name { font-size:clamp(16px,4.5vw,20px); font-weight:300; color:#1a1a1a; margin-bottom:4px; }
+  .loc-city { font-size:13px; color:#888; margin-bottom:18px; }
+  .map-link {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:9px 20px; border:1px solid #7a1a2e; color:#7a1a2e;
+    font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px;
+    text-decoration:none; border-radius:2px; text-transform:uppercase;
+    transition:background 0.25s, color 0.25s;
+  }
+  .map-link:hover { background:#7a1a2e; color:#fff; }
+
+  /* RSVP */
+  #rsvp-section { background:#fdf8f2; text-align:center; }
+  .rsvp-msg { font-size:16px; font-style:italic; color:#555; line-height:1.9; margin-bottom:32px; }
+  .rsvp-btn {
+    display:inline-block; padding:14px 40px; background:#7a1a2e; color:#fff;
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:3px;
+    text-decoration:none; border-radius:2px; text-transform:uppercase;
+    transition:background 0.25s, transform 0.2s;
+    box-shadow:0 4px 20px rgba(122,26,46,0.18);
+  }
+  .rsvp-btn:hover { background:#5e1323; transform:translateY(-2px); }
+
+  .footer { text-align:center; padding:36px 24px; color:#ccc; font-size:13px; font-style:italic; background:#fff; }
+  .sep { width:100%; height:1px; background:linear-gradient(90deg,transparent,#e0c8a0,transparent); }
+</style>
+</head>
+<body>
+
+<!-- ENVELOPE SCENE -->
+<div id="envelope-scene">
+
+  <p style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:4px;color:#ccc;text-transform:uppercase;margin-bottom:20px;text-align:center;">Düğün Daveti · 2026</p>
+
+  <div id="env-wrapper" onclick="openEnvelope()">
+    <div class="env-body">
+      <div class="env-fold-side-l"></div>
+      <div class="env-fold-side-r"></div>
+      <div class="env-fold-left"></div>
+      <div class="env-fold-right"></div>
+
+      <svg class="env-lace-svg" viewBox="0 0 380 250" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,16 Q9,8 18,16 Q27,24 36,16 Q45,8 54,16 Q63,24 72,16 Q81,8 90,16 Q99,24 108,16 Q117,8 126,16 Q135,24 144,16 Q153,8 162,16 Q171,24 180,16 Q189,8 198,16 Q207,24 216,16 Q225,8 234,16 Q243,24 252,16 Q261,8 270,16 Q279,24 288,16 Q297,8 306,16 Q315,24 324,16 Q333,8 342,16 Q351,24 360,16 Q369,8 378,16" stroke="rgba(180,140,60,0.32)" stroke-width="1" fill="none"/>
+        <path d="M0,9 Q9,1 18,9 Q27,17 36,9 Q45,1 54,9 Q63,17 72,9 Q81,1 90,9 Q99,17 108,9 Q117,1 126,9 Q135,17 144,9 Q153,1 162,9 Q171,17 180,9 Q189,1 198,9 Q207,17 216,9 Q225,1 234,9 Q243,17 252,9 Q261,1 270,9 Q279,17 288,9 Q297,1 306,9 Q315,17 324,9 Q333,1 342,9 Q351,17 360,9 Q369,1 378,9" stroke="rgba(180,140,60,0.16)" stroke-width="0.7" fill="none"/>
+        <rect x="10" y="10" width="360" height="230" rx="2" fill="none" stroke="rgba(180,140,60,0.12)" stroke-width="0.6" stroke-dasharray="4,5"/>
+        <circle cx="18" cy="236" r="3.5" fill="rgba(122,26,46,0.18)"/>
+        <circle cx="28" cy="236" r="2" fill="rgba(122,26,46,0.1)"/>
+        <circle cx="10" cy="228" r="2" fill="rgba(122,26,46,0.1)"/>
+        <circle cx="362" cy="236" r="3.5" fill="rgba(122,26,46,0.18)"/>
+        <circle cx="352" cy="236" r="2" fill="rgba(122,26,46,0.1)"/>
+        <circle cx="370" cy="228" r="2" fill="rgba(122,26,46,0.1)"/>
+      </svg>
+
+      <div id="card-slip">
+        <div id="inner-card">
+          <svg style="position:absolute;top:0;left:0;width:100%;height:12px;opacity:0.4;" viewBox="0 0 260 12" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,6 Q7,0 14,6 Q21,12 28,6 Q35,0 42,6 Q49,12 56,6 Q63,0 70,6 Q77,12 84,6 Q91,0 98,6 Q105,12 112,6 Q119,0 126,6 Q133,12 140,6 Q147,0 154,6 Q161,12 168,6 Q175,0 182,6 Q189,12 196,6 Q203,0 210,6 Q217,12 224,6 Q231,0 238,6 Q245,12 252,6 Q257,9 260,6" stroke="rgba(122,26,46,0.7)" stroke-width="0.8" fill="none"/>
+          </svg>
+          <div class="inner-monogram">S &amp; E</div>
+          <div class="inner-divider">✦ &nbsp; ✦ &nbsp; ✦</div>
+          <p class="inner-msg">Bu mutlu günümüzde sizi aramızda görmekten büyük mutluluk duyarız.</p>
+          <div class="inner-date">18 &amp; 26 TEMMUZ 2026</div>
+          <svg style="position:absolute;bottom:0;left:0;width:100%;height:12px;opacity:0.4;transform:rotate(180deg);" viewBox="0 0 260 12" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,6 Q7,0 14,6 Q21,12 28,6 Q35,0 42,6 Q49,12 56,6 Q63,0 70,6 Q77,12 84,6 Q91,0 98,6 Q105,12 112,6 Q119,0 126,6 Q133,12 140,6 Q147,0 154,6 Q161,12 168,6 Q175,0 182,6 Q189,12 196,6 Q203,0 210,6 Q217,12 224,6 Q231,0 238,6 Q245,12 252,6 Q257,9 260,6" stroke="rgba(122,26,46,0.7)" stroke-width="0.8" fill="none"/>
+          </svg>
+        </div>
+      </div>
+
+      <div id="env-flap">
+        <svg style="position:absolute;bottom:0;left:0;width:100%;height:14px;opacity:0.25;" viewBox="0 0 380 14" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0,7 Q9,0 18,7 Q27,14 36,7 Q45,0 54,7 Q63,14 72,7 Q81,0 90,7 Q99,14 108,7 Q117,0 126,7 Q135,14 144,7 Q153,0 162,7 Q171,14 180,7 Q189,0 198,7 Q207,14 216,7 Q225,0 234,7 Q243,14 252,7 Q261,0 270,7 Q279,14 288,7 Q297,0 306,7 Q315,14 324,7 Q333,0 342,7 Q351,14 360,7 Q369,0 378,7" stroke="rgba(139,100,30,0.6)" stroke-width="0.8" fill="none"/>
+        </svg>
+      </div>
+
+      <svg id="seal" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="30" cy="30" r="28" fill="#7a1a2e" stroke="#5e1323" stroke-width="1"/>
+        <circle cx="30" cy="30" r="23" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <circle cx="30" cy="30" r="18" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+        <text x="30" y="35" text-anchor="middle" font-family="Cinzel,serif" font-size="15" fill="#f5e6c8" font-weight="600">S&amp;E</text>
+      </svg>
+    </div>
+  </div>
+
+  <div id="tap-hint">
+    <div class="tap-pulse"><span class="tap-finger">☝️</span></div>
+    <span class="tap-text">Zarfa dokunun</span>
+  </div>
+
+  <div id="scroll-hint">
+    <div class="scroll-arr"></div>
+    <div class="scroll-arr"></div>
+    <span class="scroll-text">aşağı kaydırın</span>
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- EVENTS -->
+<div class="section">
+  <div class="section-inner" id="si-events">
+    <svg viewBox="0 0 200 32" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 16px;width:150px;opacity:0.65;">
+      <path d="M100,4 Q95,0 90,4 Q95,12 100,16 Q105,12 110,4 Q105,0 100,4Z" fill="#7a1a2e"/>
+      <path d="M90,4 Q85,0 80,4 Q85,10 90,14" fill="#7a1a2e" opacity="0.35"/>
+      <path d="M110,4 Q115,0 120,4 Q115,10 110,14" fill="#7a1a2e" opacity="0.35"/>
+      <line x1="10" y1="8" x2="72" y2="8" stroke="#d4b870" stroke-width="0.6"/>
+      <line x1="128" y1="8" x2="190" y2="8" stroke="#d4b870" stroke-width="0.6"/>
+    </svg>
+    <div class="label-top">Kutlu Günlerimiz</div>
+    <h2 class="section-title">Selin &amp; Emir</h2>
+    <div class="ornament-line"><div class="ornament-diamond"></div></div>
+
+    <div class="event-card">
+      <svg class="lace-c tl" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg"><path d="M0,0 Q18,0 18,18 Q18,0 36,0" stroke="#c4a44a" stroke-width="0.8" fill="none"/><circle cx="7" cy="7" r="2" fill="#7a1a2e"/><circle cx="14" cy="3" r="1.3" fill="#7a1a2e"/><circle cx="3" cy="14" r="1.3" fill="#7a1a2e"/></svg>
+      <svg class="lace-c br" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg"><path d="M0,0 Q18,0 18,18 Q18,0 36,0" stroke="#c4a44a" stroke-width="0.8" fill="none"/><circle cx="7" cy="7" r="2" fill="#7a1a2e"/><circle cx="14" cy="3" r="1.3" fill="#7a1a2e"/><circle cx="3" cy="14" r="1.3" fill="#7a1a2e"/></svg>
+      <div class="event-tag">Kına &amp; Düğün</div>
+      <div class="event-night">Birinci Gece</div>
+      <div class="event-info"><strong>18 Temmuz 2026</strong> — Cumartesi<br>Gülüç Belediyesi Düğün Salonu<br><strong>Zonguldak / Ereğli</strong></div>
+    </div>
+
+    <div class="event-card">
+      <svg class="lace-c tl" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg"><path d="M0,0 Q18,0 18,18 Q18,0 36,0" stroke="#c4a44a" stroke-width="0.8" fill="none"/><circle cx="7" cy="7" r="2" fill="#7a1a2e"/><circle cx="14" cy="3" r="1.3" fill="#7a1a2e"/><circle cx="3" cy="14" r="1.3" fill="#7a1a2e"/></svg>
+      <svg class="lace-c br" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg"><path d="M0,0 Q18,0 18,18 Q18,0 36,0" stroke="#c4a44a" stroke-width="0.8" fill="none"/><circle cx="7" cy="7" r="2" fill="#7a1a2e"/><circle cx="14" cy="3" r="1.3" fill="#7a1a2e"/><circle cx="3" cy="14" r="1.3" fill="#7a1a2e"/></svg>
+      <div class="event-tag">Nikah &amp; Düğün</div>
+      <div class="event-night">İkinci Gece</div>
+      <div class="event-info"><strong>26 Temmuz 2026</strong> — Pazar<br>Demireller Düğün Salonu<br><strong>Konya / Ereğli</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- COUNTDOWN -->
+<div class="section" id="countdown-section">
+  <div class="section-inner" id="si-countdown">
+    <div class="label-top">Geri Sayım</div>
+    <h2 class="section-title" style="font-size:clamp(22px,6vw,28px);">Sabırsızlanıyoruz!</h2>
+    <div class="ornament-line"><div class="ornament-diamond"></div></div>
+
+    <div class="cd-hint">
+      <span style="font-size:15px;">⇄</span>
+      <span>Gece seçmek için butona dokunun</span>
+    </div>
+
+    <div class="cd-toggle">
+      <button class="cd-btn active" id="btn1" onclick="switchCD(0)">18 Temmuz<br>Kına &amp; Düğün</button>
+      <button class="cd-btn" id="btn2" onclick="switchCD(1)">26 Temmuz<br>Nikah &amp; Düğün</button>
+    </div>
+
+    <div class="cd-event-label" id="cd-label">Kına &amp; Düğün — Zonguldak / Ereğli</div>
+
+    <div class="cd-grid">
+      <div class="cd-box"><span class="cd-num" id="cd-d">--</span><span class="cd-lbl">Gün</span></div>
+      <div class="cd-box"><span class="cd-num" id="cd-h">--</span><span class="cd-lbl">Saat</span></div>
+      <div class="cd-box"><span class="cd-num" id="cd-m">--</span><span class="cd-lbl">Dakika</span></div>
+      <div class="cd-box"><span class="cd-num" id="cd-s">--</span><span class="cd-lbl">Saniye</span></div>
+    </div>
+
+    <div class="cd-footer">
+      <svg viewBox="0 0 60 24" xmlns="http://www.w3.org/2000/svg" style="width:48px;display:inline-block;vertical-align:middle;margin-right:8px;"><path d="M30,20 Q10,6 10,0 A11,11,0,0,1,30,8 A11,11,0,0,1,50,0 Q50,6 30,20Z" fill="#7a1a2e" opacity="0.55"/></svg>
+      En güzel günler için sabırsızlanıyoruz
+    </div>
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- LOCATION -->
+<div class="section">
+  <div class="section-inner" id="si-location">
+    <div class="label-top">Mekan</div>
+    <h2 class="section-title">Bizi Orada Bulun</h2>
+    <div class="ornament-line"><div class="ornament-diamond"></div></div>
+
+    <div class="loc-card">
+      <div class="loc-tag">Kına &amp; Düğün — 18 Temmuz</div>
+      <div class="loc-name">Gülüç Belediyesi Düğün Salonu</div>
+      <div class="loc-city">Zonguldak / Ereğli</div>
+      <a class="map-link" href="https://www.google.com/maps/search/Gülüç+Belediyesi+Düğün+Salonu+Ereğli+Zonguldak" target="_blank">
+        <svg viewBox="0 0 24 24" width="13" height="13" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="currentColor"/></svg>
+        Haritada Gör
+      </a>
+    </div>
+
+    <div class="loc-card">
+      <div class="loc-tag">Nikah &amp; Düğün — 26 Temmuz</div>
+      <div class="loc-name">Demireller Düğün Salonu</div>
+      <div class="loc-city">Konya / Ereğli</div>
+      <a class="map-link" href="https://www.google.com/maps/search/Demireller+Düğün+Salonu+Ereğli+Konya" target="_blank">
+        <svg viewBox="0 0 24 24" width="13" height="13" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="currentColor"/></svg>
+        Haritada Gör
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- RSVP -->
+<div class="section" id="rsvp-section" style="background:#fdf8f2;text-align:center;">
+  <div class="section-inner" id="si-rsvp">
+    <svg viewBox="0 0 200 32" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 16px;width:150px;opacity:0.65;">
+      <path d="M100,4 Q95,0 90,4 Q95,12 100,16 Q105,12 110,4 Q105,0 100,4Z" fill="#7a1a2e"/>
+      <path d="M90,4 Q85,0 80,4 Q85,10 90,14" fill="#7a1a2e" opacity="0.35"/>
+      <path d="M110,4 Q115,0 120,4 Q115,10 110,14" fill="#7a1a2e" opacity="0.35"/>
+      <line x1="10" y1="8" x2="72" y2="8" stroke="#d4b870" stroke-width="0.6"/>
+      <line x1="128" y1="8" x2="190" y2="8" stroke="#d4b870" stroke-width="0.6"/>
+    </svg>
+    <div class="label-top">Katılım</div>
+    <h2 class="section-title">Sizi Aramızda Görmek İsteriz</h2>
+    <div class="ornament-line"><div class="ornament-diamond"></div></div>
+    <p class="rsvp-msg">Lütfen katılımınızı bildirerek<br>bizi sevindirin.</p>
+    <!-- Google Form linkini buraya yapıştırın -->
+    <a href="https://docs.google.com/forms" target="_blank" class="rsvp-btn">Katılacağım</a>
+  </div>
+</div>
+
+<div class="footer">Selin &amp; Emir &nbsp;·&nbsp; 2026</div>
+
+<script>
+// Petals
+(function(){
+  const s = document.getElementById('envelope-scene');
+  const c = ['#c4a44a','#7a1a2e','#d4b870','#a8883a','#9b2035'];
+  for(let i=0;i<14;i++){
+    const p=document.createElement('div');p.className='petal';
+    p.style.cssText=`background:${c[i%5]};left:${Math.random()*92+4}%;width:${5+Math.random()*7}px;height:${7+Math.random()*9}px;animation-duration:${8+Math.random()*9}s;animation-delay:${Math.random()*14}s;top:-12px;`;
+    s.appendChild(p);
+  }
+})();
+
+// Open envelope
+let opened=false;
+function openEnvelope(){
+  if(opened)return; opened=true;
+  document.getElementById('env-flap').classList.add('open');
+  document.getElementById('seal').classList.add('open');
+  document.getElementById('inner-card').classList.add('open');
+  document.getElementById('tap-hint').style.display='none';
+  setTimeout(()=>document.getElementById('scroll-hint').classList.add('visible'),1900);
+}
+
+// Countdown
+const targets=[new Date('2026-07-18T18:00:00'),new Date('2026-07-26T18:00:00')];
+const lbls=['Kına &amp; Düğün — Zonguldak / Ereğli','Nikah &amp; Düğün — Konya / Ereğli'];
+let active=0;
+
+function switchCD(i){
+  active=i;
+  document.getElementById('btn1').classList.toggle('active',i===0);
+  document.getElementById('btn2').classList.toggle('active',i===1);
+  document.getElementById('cd-label').innerHTML=lbls[i];
+  ['cd-d','cd-h','cd-m','cd-s'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.classList.add('flip');
+    setTimeout(()=>el.classList.remove('flip'),260);
+  });
+  tick();
+}
+
+function tick(){
+  let diff=targets[active]-new Date();
+  if(diff<0)diff=0;
+  document.getElementById('cd-d').textContent=String(Math.floor(diff/86400000)).padStart(2,'0');
+  document.getElementById('cd-h').textContent=String(Math.floor(diff%86400000/3600000)).padStart(2,'0');
+  document.getElementById('cd-m').textContent=String(Math.floor(diff%3600000/60000)).padStart(2,'0');
+  document.getElementById('cd-s').textContent=String(Math.floor(diff%60000/1000)).padStart(2,'0');
+}
+tick(); setInterval(tick,1000);
+
+// Scroll reveal
+const obs=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('visible');}),{threshold:0.1});
+['si-events','si-countdown','si-location','si-rsvp'].forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el);});
+</script>
+</body>
+</html>
